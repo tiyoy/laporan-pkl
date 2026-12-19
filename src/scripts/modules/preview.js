@@ -7,6 +7,7 @@
 'use strict';
 
 import { currentStep } from './wizard.js';
+import { getUcapanRoles, joinUcapanRoles } from './kata-pengantar.js';
 
 const STEP_NAMES = {
     2: 'Pengesahan',
@@ -189,7 +190,7 @@ function renderKataPengantarPage() {
     const ucapan = [...document.querySelectorAll('#containerUcapanTerimaKasih .ucapan-item')]
         .map((item) => ({
             nama: val('.input-ucapan-nama', item),
-            jabatan: val('.input-ucapan-jabatan', item),
+            jabatan: joinUcapanRoles(getUcapanRoles(item)),
         }))
         .filter((u) => u.nama || u.jabatan);
     const kotaTanggal = getText('kpKotaTanggal');

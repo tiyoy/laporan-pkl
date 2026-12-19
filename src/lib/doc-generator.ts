@@ -152,6 +152,16 @@ function normalizeContent(content: AnyRecord) {
   return normalized;
 }
 
+function joinJabatanValue(value: any): string {
+  if (Array.isArray(value)) {
+    const roles = value.map((role) => sanitizeInlineText(role)).filter(Boolean);
+    if (roles.length <= 1) return roles[0] || '';
+    if (roles.length === 2) return `${roles[0]} dan ${roles[1]}`;
+    return `${roles.slice(0, -1).join(', ')}, dan ${roles[roles.length - 1]}`;
+  }
+  return sanitizeInlineText(value || '');
+}
+
 function normalizeData(data: AnyRecord): AnyRecord {
   const normalized: AnyRecord = { ...(data || {}) };
 
@@ -192,7 +202,7 @@ function normalizeData(data: AnyRecord): AnyRecord {
     nama_penulis: sanitizeInlineText(rawKp.nama_penulis || ''),
     ucapan_terima: coerceDictList(rawKp.ucapan_terima).map((item) => ({
       nama: sanitizeInlineText(item.nama || ''),
-      jabatan: sanitizeInlineText(item.jabatan || ''),
+      jabatan: joinJabatanValue(item.jabatan ?? item.jabatan_list),
     })),
   };
   const hasKpContent = Boolean(

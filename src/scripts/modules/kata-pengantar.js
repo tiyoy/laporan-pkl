@@ -138,8 +138,8 @@ export function hapusUcapan(btn) {
 }
 
 export function handleUcapanJabatanSelect(select) {
-    const wrapper = select.closest('.col-md-7');
-    const input   = wrapper?.querySelector('.input-ucapan-jabatan');
+    const row = select.closest('.ucapan-jabatan-item');
+    const input = row?.querySelector('.input-ucapan-jabatan');
     if (!input) return;
 
     if (select.value === 'custom' || select.value === '') {
@@ -148,6 +148,48 @@ export function handleUcapanJabatanSelect(select) {
     } else {
         input.value = select.value;
     }
+}
+
+export function tambahJabatanUcapan(btn) {
+    const list = btn.closest('.ucapan-item')?.querySelector('.ucapan-jabatan-list');
+    if (!list) return;
+
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = _jabatanRowTemplate();
+    const row = wrapper.firstElementChild;
+    if (row) list.appendChild(row);
+}
+
+export function hapusJabatanUcapan(btn) {
+    const list = btn.closest('.ucapan-jabatan-list');
+    if (!list) return;
+
+    const rows = list.querySelectorAll('.ucapan-jabatan-item');
+    if (rows.length <= 1) {
+        showToast('Minimal harus ada 1 jabatan!', 'warning');
+        return;
+    }
+    btn.closest('.ucapan-jabatan-item')?.remove();
+}
+
+export function getUcapanRoles(item) {
+    return [...item.querySelectorAll('.ucapan-jabatan-item')]
+        .map(row => {
+            const select = row.querySelector('.input-ucapan-jabatan-select');
+            const manual = row.querySelector('.input-ucapan-jabatan');
+            const selected = select?.value ?? '';
+            const manualValue = manual?.value?.trim() ?? '';
+            if (selected === 'custom') return manualValue;
+            return manualValue || (selected && selected !== 'custom' ? selected : '');
+        })
+        .filter(Boolean);
+}
+
+export function joinUcapanRoles(roles) {
+    const list = (roles || []).map(role => String(role || '').trim()).filter(Boolean);
+    if (list.length <= 1) return list[0] || '';
+    if (list.length === 2) return `${list[0]} dan ${list[1]}`;
+    return `${list.slice(0, -1).join(', ')}, dan ${list[list.length - 1]}`;
 }
 
 // ── DATA COLLECTION ───────────────────────────────────────────
@@ -166,10 +208,14 @@ export function collectKataPengantar() {
         .filter(Boolean);
 
     const ucapan = [...document.querySelectorAll('#containerUcapanTerimaKasih .ucapan-item')]
-        .map(item => ({
-            nama   : item.querySelector('.input-ucapan-nama')?.value?.trim()    ?? '',
-            jabatan: item.querySelector('.input-ucapan-jabatan')?.value?.trim() ?? '',
-        }));
+        .map(item => {
+            const roles = getUcapanRoles(item);
+            return {
+                nama: item.querySelector('.input-ucapan-nama')?.value?.trim() ?? '',
+                jabatan: joinUcapanRoles(roles),
+                jabatan_list: roles,
+            };
+        });
 
     return {
         judul        : get('kpJudul'),
@@ -206,19 +252,6 @@ function _updateBadge() {
 }
 
 function _ucapanTemplate(idx) {
-    const jabatanOptions = [
-        'Kepala Sekolah',
-        'Wakil Kepala Sekolah Bidang Kesiswaan',
-        'Wakil Kepala Sekolah Bidang Kurikulum',
-        'Wakil Kepala Sekolah Bidang Humas',
-        'Wakil Kepala Sekolah Bidang Sarana dan Prasarana',
-        'Kepala Program Keahlian',
-        'Guru Pembimbing',
-        'Pembimbing Lapangan',
-        'Direktur / Pimpinan Perusahaan',
-        'Orang Tua / Wali',
-    ].map(j => `<option value="${j}">${j}</option>`).join('');
-
     return `
         <div class="ucapan-header d-flex align-items-center gap-2 mb-2">
             <div class="ucapan-num kegiatan-num">${idx}</div>
@@ -236,21 +269,54 @@ function _ucapanTemplate(idx) {
             </div>
             <div class="col-md-7">
                 <label class="form-label">Jabatan</label>
-                <select class="form-select input-ucapan-jabatan-select"
+                <div class="ucapan-jabatan-list">
+                    ${_jabatanRowTemplate()}
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary mt-1"
+                        onclick="tambahJabatanUcapan(this)">
+                    <i class="bi bi-plus-circle me-1"></i>Tambah Jabatan
+                </button>
+            </div>
+        </div>`;
+}
+
+function _jabatanRowTemplate() {
+    const jabatanOptions = [
+        'Kepala Sekolah',
+        'Wakil Kepala Sekolah Bidang Kesiswaan',
+        'Wakil Kepala Sekolah Bidang Kurikulum',
+        'Wakil Kepala Sekolah Bidang Humas',
+        'Wakil Kepala Sekolah Bidang Sarana dan Prasarana',
+        'Kepala Program Keahlian',
+        'Guru Pembimbing',
+        'Pembimbing Lapangan',
+        'Direktur / Pimpinan Perusahaan',
+        'Orang Tua / Wali',
+    ].map(j => `<option value="${j}">${j}</option>`).join('');
+
+    return `
+        <div class="ucapan-jabatan-item mb-2">
+            <div class="d-flex gap-2 align-items-center">
+                <select class="form-select form-select-sm input-ucapan-jabatan-select"
                         onchange="handleUcapanJabatanSelect(this)">
                     <option value="">— Pilih atau ketik manual —</option>
                     ${jabatanOptions}
                     <option value="custom">Lainnya...</option>
                 </select>
-                <input type="text" class="form-control input-ucapan-jabatan mt-1"
-                       placeholder="Jabatan (bisa diedit langsung)">
+                <button type="button" class="btn-remove-kegiatan flex-shrink-0"
+                        onclick="hapusJabatanUcapan(this)" title="Hapus jabatan">
+                    <i class="bi bi-x"></i>
+                </button>
             </div>
+            <input type="text" class="form-control form-control-sm input-ucapan-jabatan mt-1"
+                   placeholder="Jabatan (bisa diedit langsung)">
         </div>`;
 }
 
 // ── Ekspos ke window ─────────────────────────────────────────
 Object.assign(window, {
     tambahUcapan, hapusUcapan, handleUcapanJabatanSelect,
+    tambahJabatanUcapan, hapusJabatanUcapan,
     tambahParagrafPembuka, hapusParagrafPembuka,
     tambahParagrafPenutup, hapusParagrafPenutup,
 });

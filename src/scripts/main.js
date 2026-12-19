@@ -111,8 +111,10 @@ async function saveDraft() {
                 .map(el => el.value ?? ''),
             ucapan: [...document.querySelectorAll('#containerUcapanTerimaKasih .ucapan-item')].map(item => ({
                 nama: item.querySelector('.input-ucapan-nama')?.value ?? '',
-                jabatan_select: item.querySelector('.input-ucapan-jabatan-select')?.value ?? '',
-                jabatan: item.querySelector('.input-ucapan-jabatan')?.value ?? '',
+                roles: [...item.querySelectorAll('.ucapan-jabatan-item')].map(row => ({
+                    select: row.querySelector('.input-ucapan-jabatan-select')?.value ?? '',
+                    manual: row.querySelector('.input-ucapan-jabatan')?.value ?? '',
+                })),
             })),
             kota_tanggal: document.getElementById('kpKotaTanggal')?.value ?? '',
             nama_penulis: document.getElementById('kpNamaPenulis')?.value ?? '',
@@ -250,13 +252,29 @@ async function loadDraft() {
                         const last = items[items.length - 1];
                         if (last) {
                             const namaEl = last.querySelector('.input-ucapan-nama');
-                            if (namaEl) namaEl.value = u.nama;
-                            const jabSelect = last.querySelector('.input-ucapan-jabatan-select');
-                            if (jabSelect && u.jabatan_select) {
-                                jabSelect.value = u.jabatan_select;
-                            }
-                            const jabInput = last.querySelector('.input-ucapan-jabatan');
-                            if (jabInput) jabInput.value = u.jabatan;
+                            if (namaEl) namaEl.value = u.nama || '';
+
+                            const roles = Array.isArray(u.roles)
+                                ? u.roles
+                                : (u.jabatan_select !== undefined || u.jabatan !== undefined
+                                    ? [{ select: u.jabatan_select || '', manual: u.jabatan || '' }]
+                                    : []);
+
+                            roles.forEach((role, roleIdx) => {
+                                if (roleIdx > 0) {
+                                    last.querySelector('button[onclick="tambahJabatanUcapan(this)"]')?.click();
+                                }
+                                const rows = last.querySelectorAll('.ucapan-jabatan-item');
+                                const row = rows[rows.length - 1];
+                                if (!row) return;
+
+                                const jabSelect = row.querySelector('.input-ucapan-jabatan-select');
+                                if (jabSelect && role.select !== undefined) jabSelect.value = role.select;
+                                const jabInput = row.querySelector('.input-ucapan-jabatan');
+                                if (jabInput) {
+                                    jabInput.value = role.manual || (role.select && role.select !== 'custom' ? role.select : '');
+                                }
+                            });
                         }
                     }
                 }

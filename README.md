@@ -9,7 +9,7 @@ Aplikasi web full-stack berbasis **Astro.js** untuk membuat laporan Praktik Kerj
 - **Wizard 6 langkah**: Identitas → Pengesahan → Kata Pengantar → Isi Laporan → Pustaka → Opsi & Generate
 - **Identitas Diri**: nama, NIS/NIM, kelas/jurusan, sekolah/kampus, instansi, pembimbing lapangan & sekolah, tanggal mulai/selesai PKL
 - **Lembar Pengesahan** dinamis (bisa lebih dari satu halaman) dengan dukungan tanda tangan digital
-- **Kata Pengantar**: judul, paragraf pembuka, daftar ucapan terima kasih, paragraf penutup, kota/tanggal, nama penulis
+- **Kata Pengantar**: judul, paragraf pembuka, daftar ucapan terima kasih (satu nama bisa memiliki lebih dari satu jabatan), paragraf penutup, kota/tanggal, nama penulis
 - **Isi Laporan**: tambah BAB, sub bab, paragraf, list (termasuk sub list), tabel, dan gambar — gaya penomoran sub bab & list mendukung **Custom** (label diketik manual, mis. `1.1`)
 - **Daftar Pustaka**
 - **Opsi dokumen**: halaman cover (opsional, bisa upload gambar/logo), daftar isi otomatis, tanda tangan pada lembar pengesahan
